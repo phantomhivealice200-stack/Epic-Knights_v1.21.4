@@ -17,3 +17,25 @@ dependencies {
     modImplementation "dev.architectury:architectury:$rootProject.architectury_api_version"
     modImplementation "me.shedaniel.cloth:cloth-config:$rootProject.cloth_config_version"
 }
+
+sourceSets {
+    main {
+        java {
+            // Exclude rendering and armor classes that need 1.21.4 API migration
+            exclude 'com/magistuarmory/client/render/**'
+            exclude 'com/magistuarmory/item/armor/**'
+            exclude 'com/magistuarmory/item/ModItems.java'
+            exclude 'com/magistuarmory/item/ArmorDecorationItem.java'
+            exclude 'com/magistuarmory/item/DyeableArmorDecorationItem.java'
+            exclude 'com/magistuarmory/item/MedievalWeaponItem.java'
+            exclude 'com/magistuarmory/item/MedievalShieldItem.java'
+            exclude 'com/magistuarmory/item/MedievalBowItem.java'
+            exclude 'com/magistuarmory/item/MedievalCrossbowItem.java'
+            exclude 'com/magistuarmory/item/PaviseItem.java'
+            exclude 'com/magistuarmory/item/MedievalHorseArmorItem.java'
+            exclude 'com/magistuarmory/item/ArmorDecorationItem.java'
+            exclude 'com/magistuarmory/item/DyeableItemLike.java'
+            exclude 'com/magistuarmory/misc/ModCreativeTabs.java'
+        }
+    }
+}

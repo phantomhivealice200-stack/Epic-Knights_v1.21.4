@@ -19,6 +19,9 @@
     "main": [
       "com.magistuarmory.fabric.EpicKnightsFabric"
     ],
+    "client": [
+      "com.magistuarmory.fabric.EpicKnightsFabricClient"
+    ],
     "modmenu": [
       "com.magistuarmory.fabric.config.ModMenuFabric"
     ]

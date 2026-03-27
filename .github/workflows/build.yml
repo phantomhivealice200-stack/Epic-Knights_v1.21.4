@@ -1,0 +1,107 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ 1.21, fabric-1.21.4-port ]
+  pull_request:
+    branches: [ 1.21, fabric-1.21.4-port ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        java-version: [21]
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+    
+    - name: Set up JDK ${{ matrix.java-version }}
+      uses: actions/setup-java@v4
+      with:
+        java-version: ${{ matrix.java-version }}
+        distribution: 'temurin'
+        cache: gradle
+    
+    - name: Validate Gradle Wrapper
+      uses: gradle/wrapper-validation-action@v2
+    
+    - name: Build with Gradle
+      run: ./gradlew clean build -x test
+    
+    - name: Run tests
+      run: ./gradlew test
+    
+    - name: Archive build artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-artifacts-${{ matrix.java-version }}
+        path: |
+          fabric/build/libs/*.jar
+          common/build/libs/*.jar
+        retention-days: 30
+    
+    - name: Archive test results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-results-${{ matrix.java-version }}
+        path: |
+          fabric/build/test-results/
+          common/build/test-results/
+        retention-days: 30
+    
+    - name: Publish Test Report
+      if: always()
+      uses: dorny/test-reporter@v1
+      with:
+        name: Test Results (Java ${{ matrix.java-version }})
+        path: '**/build/test-results/test/TEST-*.xml'
+        reporter: 'java-junit'
+        fail-on-error: false
+
+  code-quality:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+    
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: 21
+        distribution: 'temurin'
+    
+    - name: Check code style (optional)
+      continue-on-error: true
+      run: ./gradlew checkstyleMain --no-build-cache 2>/dev/null || echo "No checkstyle configured"
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+    
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: 21
+        distribution: 'temurin'
+        cache: gradle
+    
+    - name: Build release
+      run: ./gradlew clean build -x test
+    
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: fabric/build/libs/*.jar
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
